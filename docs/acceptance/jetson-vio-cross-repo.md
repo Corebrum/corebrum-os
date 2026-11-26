@@ -111,10 +111,10 @@ See Synapse [jetson-d2-navigate-ref.md](https://github.com/Corebrum/corebrum-syn
 
 | Repo | Phase | Commit | Date |
 |------|-------|--------|------|
-| corebrum-os | 0–2 | (record after commit) | 2026-11-26 |
-| synapse | 0–1 | (record after commit) | 2026-11-26 |
-| corebrum-cloud | 3 | (record after commit) | 2026-11-26 |
-| corebrum-website | 4 | (record after commit) | 2026-11-26 |
+| corebrum-os | 0–2 | acafd9a | 2026-11-26 |
+| synapse | 0–1 | 495b2f5 (main) | 2026-11-26 |
+| corebrum-cloud | 3 | 4b7e892 | 2026-11-26 |
+| corebrum-website | 4 | 4e2d3c7 | 2026-11-26 |
 
 ## Phase 6 — D585 / RealSense SDK VIO (deferred)
 
