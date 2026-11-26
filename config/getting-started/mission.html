@@ -17,7 +17,7 @@
         <li>Install JETGPIO and run <code>synapse doctor</code> on the Orin.</li>
         <li><code>sudo corebrum install ros</code>, then RealSense and Synapse from Super+Space.</li>
         <li><code>synapse up real</code> — RealSense and motors (Jetson GPIO on Tegra).</li>
-        <li>Optional: <code>sudo corebrum install ros --mapping</code>, then Super+Space Synapse → <strong>Stack: Real robot (with mapping)</strong> or <code>synapse up real --map</code>.</li>
+        <li>Optional mapping: <code>sudo corebrum install ros --mapping</code>. On Jetson with IMU RealSense: <code>sudo corebrum install ros --vio</code>, <code>synapse embodiment setup</code> (odom vio), <code>synapse start vio</code>, then <strong>Stack: Real robot (with mapping)</strong> or <code>synapse up real --map</code>.</li>
         <li><code>synapse login</code>, <code>synapse register</code>, <code>synapse connect</code> for Cloud teleop and maps.</li>
         <li>Install a skill with Super+Space Corebrum Skills; restart the agent so MCP tools reload.</li>
       </ol>

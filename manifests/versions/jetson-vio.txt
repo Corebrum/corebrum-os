@@ -1,0 +1,12 @@
+component: jetson-vio
+ubuntu: 24.04
+arch: arm64
+source: operator-installed Isaac ROS Visual SLAM; apt slice via corebrum install ros --vio
+packages: ros-jazzy-robot-localization
+pin: |
+  JetPack/L4T and Isaac ROS versions must match the Thor or Orin board.
+  Record validated triples here after D1-ref on hardware.
+  Example placeholders (replace after lab validation):
+  jetpack: TBD
+  isaac_ros: TBD
+  realsense_ros: system ros-jazzy-realsense2-camera via corebrum RealSense menu

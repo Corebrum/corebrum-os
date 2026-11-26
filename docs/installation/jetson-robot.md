@@ -37,6 +37,10 @@ synapse up real --map
 synapse connect   # Cloud teleop and live map
 ```
 
+## VIO (Jetson + IMU RealSense)
+
+Visual-inertial odometry uses Isaac cuVSLAM on Orin or Thor. See [jetson-vio.md](jetson-vio.md).
+
 ## Mapping packages
 
 RTAB-Map and Nav2 are **not** in the default ROS profile:

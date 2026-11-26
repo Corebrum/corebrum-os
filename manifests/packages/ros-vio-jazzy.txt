@@ -1,0 +1,2 @@
+# Optional VIO fusion packages (synapse VIO + Nav2). Isaac ROS stays operator-installed.
+ros-jazzy-robot-localization

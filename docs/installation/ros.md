@@ -39,6 +39,17 @@ source /etc/profile.d/corebrum-ros.sh
 
 `corebrum ros rmw` needs root. It writes `/etc/corebrum/ros/rmw` and leaves the router running.
 
+## Optional mapping and VIO apt slices
+
+Mapping and VIO are not part of the default `corebrum install ros` profile.
+
+```bash
+sudo corebrum install ros --mapping   # Nav2 + RTAB-Map (synapse up real --map)
+sudo corebrum install ros --vio      # robot_localization on Jetson (Isaac ROS is separate)
+```
+
+When ROS is already installed, each flag installs only those packages. On Jetson, install Isaac cuVSLAM per [jetson-vio.md](jetson-vio.md). Super+Space **ROS** lists **Mapping stack install** and **VIO stack install** on Tegra when the packages are missing.
+
 ## Conventions
 
 - `ROS_DISTRO` is `jazzy` on Ubuntu 24.04 and `lyrical` on Ubuntu 26.04.

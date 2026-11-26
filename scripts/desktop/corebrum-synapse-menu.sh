@@ -123,6 +123,8 @@ motors-jetson-start|Motors: Start (Jetson GPIO)
 motors-stop|Motors: Stop
 mapping-start|Mapping: Start
 mapping-stop|Mapping: Stop
+vio-start|VIO: Start
+vio-stop|VIO: Stop
 skills-mapping-bundle|Skills: Install mapping bundle
 eyes-start|Eyes: Start
 eyes-stop|Eyes: Stop
@@ -256,6 +258,12 @@ corebrum_synapse_menu_run() {
       ;;
     "Mapping: Stop")
       corebrum_synapse_menu_terminal "synapse stop mapping"
+      ;;
+    "VIO: Start")
+      corebrum_synapse_menu_terminal "synapse start vio"
+      ;;
+    "VIO: Stop")
+      corebrum_synapse_menu_terminal "synapse stop vio"
       ;;
     "Skills: Install mapping bundle")
       corebrum_synapse_menu_terminal "synapse skills install --bundle mapping"

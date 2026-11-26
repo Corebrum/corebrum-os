@@ -4,8 +4,11 @@ label: Jetson Orin 2WD (native GPIO)
 detect: tegra
 cloud_compute_default: Jetson Orin Nano
 cloud_motor_backend: jetson
-synapse_motors_args: "-b jetson -p 16,18,22,26 --odom"
-mapping_odom: visual
+synapse_motors_args: "-b jetson -p 16,18,22,26"
+mapping_odom: vio
+vio_backend: isaac_cuvslam
+camera_profile: d455
+vio_doc: https://github.com/Corebrum/corebrum-os/blob/master/docs/installation/jetson-vio.md
 default_wheel_diameter_mm: 64
 default_wheel_between_mm: 135
 hardware_doc: https://github.com/Corebrum/corebrum-synapse/blob/main/docs/hardware.md

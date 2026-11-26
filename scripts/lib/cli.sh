@@ -204,6 +204,12 @@ corebrum_cmd_doctor() {
     else
       corebrum_log "optional: Super+Space Corebrum Synapse, then synapse doctor"
     fi
+    if [[ -f /etc/profile.d/corebrum-ros.sh ]] || corebrum_pkg_installed ros-jazzy-ros-base; then
+      if ! corebrum_pkg_installed ros-jazzy-robot-localization && ! corebrum_pkg_installed ros-lyrical-robot-localization; then
+        corebrum_log "doctor: optional VIO apt slice (robot_localization) is not installed"
+        corebrum_log "next: sudo corebrum install ros --vio (Isaac: docs/installation/jetson-vio.md)"
+      fi
+    fi
   fi
   if corebrum_realsense_installed; then
     corebrum_log "doctor: realsense is installed"
@@ -258,7 +264,7 @@ corebrum_cmd_doctor() {
 }
 
 corebrum_cmd_install() {
-  local profile="" dry=0 ssh=0 mapping=0
+  local profile="" dry=0 ssh=0 mapping=0 vio=0
   local -a args=()
   while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -278,19 +284,22 @@ corebrum_cmd_install() {
       --mapping)
         mapping=1
         ;;
+      --vio)
+        vio=1
+        ;;
       -h | --help)
         cat <<'EOF'
-Usage: corebrum install base|headless|desktop|ros [--dry-run] [--enable-ssh] [--mapping]
+Usage: corebrum install base|headless|desktop|ros [--dry-run] [--enable-ssh] [--mapping] [--vio]
 
   base, headless   Ubuntu Server foundation. headless is the base profile
   desktop          Base, Hyprland session, and workstation services
   ros              Base, ROS 2, and the Zenoh router. Jazzy on noble, Lyrical on resolute. Not the desktop
   --mapping        With ros: install Nav2 + RTAB-Map packages (synapse up real --map)
+  --vio            With ros: install robot_localization (optional VIO fusion; Isaac is separate)
   --dry-run        Print the plan without changing the system
   --enable-ssh     Optional OpenSSH server
 
-When ROS is already installed, `corebrum install ros --mapping` installs only the
-mapping apt packages.
+When ROS is already installed, `corebrum install ros --mapping` or `--vio` installs only those apt packages.
 
 A real install must be run as root. It does not write ~/.config and it does
 not edit existing Netplan files.
@@ -306,6 +315,19 @@ EOF
   [[ -n "$profile" ]] || corebrum_die "missing profile (expected: base, headless, desktop, or ros)"
   if [[ "$mapping" -eq 1 && "$profile" != "ros" ]]; then
     corebrum_die "--mapping applies only to the ros profile"
+  fi
+  if [[ "$vio" -eq 1 && "$profile" != "ros" ]]; then
+    corebrum_die "--vio applies only to the ros profile"
+  fi
+  if [[ "$profile" == "ros" && "$vio" -eq 1 && -f /etc/profile.d/corebrum-ros.sh ]]; then
+    if [[ "$dry" -eq 0 && "$(id -u)" -ne 0 ]]; then
+      corebrum_die "installing the VIO apt slice requires root"
+    fi
+    # shellcheck source=ros.sh
+    source "${COREBRUM_ROOT}/scripts/lib/ros.sh"
+    export DRY_RUN="$dry"
+    corebrum_ros_install_vio_stack
+    return 0
   fi
   if [[ "$profile" == "ros" && "$mapping" -eq 1 && -f /etc/profile.d/corebrum-ros.sh ]]; then
     if [[ "$dry" -eq 0 && "$(id -u)" -ne 0 ]]; then
@@ -326,6 +348,9 @@ EOF
   fi
   if [[ "$mapping" -eq 1 ]]; then
     args+=(--mapping)
+  fi
+  if [[ "$vio" -eq 1 ]]; then
+    args+=(--vio)
   fi
   if "${COREBRUM_ROOT}/scripts/install.sh" "${args[@]}"; then
     return 0

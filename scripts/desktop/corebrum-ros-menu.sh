@@ -314,6 +314,11 @@ corebrum_ros_menu_open_tools() {
   if ! corebrum_pkg_installed ros-jazzy-navigation2 && ! corebrum_pkg_installed ros-lyrical-navigation2; then
     lines+=("Mapping stack   install")
   fi
+  if [[ -f /etc/nv_tegra_release ]]; then
+    if ! corebrum_pkg_installed ros-jazzy-robot-localization && ! corebrum_pkg_installed ros-lyrical-robot-localization; then
+      lines+=("VIO stack   install")
+    fi
+  fi
   if [[ "${COREBRUM_ROS_MENU_STUB:-0}" == 1 ]]; then
     printf '%s\n' "${lines[@]}"
     return 0
@@ -327,6 +332,10 @@ corebrum_ros_menu_open_tools() {
   [[ -n "$choice" ]] || return 0
   if [[ "$choice" == "Mapping stack   install" ]]; then
     corebrum_ros_menu_terminal "sudo corebrum install ros --mapping"
+    return 0
+  fi
+  if [[ "$choice" == "VIO stack   install" ]]; then
+    corebrum_ros_menu_terminal "sudo corebrum install ros --vio"
     return 0
   fi
   for i in "${!ROS_MENU_IDS[@]}"; do

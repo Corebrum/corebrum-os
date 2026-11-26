@@ -1,0 +1,15 @@
+# Reference differential-drive kit: Jetson AGX Thor + L298N + JETGPIO (no Arduino).
+id: jetson-thor-2wd-jetgpio
+label: Jetson AGX Thor 2WD (native GPIO)
+detect: tegra
+cloud_compute_default: Jetson AGX Thor
+cloud_motor_backend: jetson
+synapse_motors_args: "-b jetson -p 16,18,22,26"
+mapping_odom: vio
+vio_backend: isaac_cuvslam
+camera_profile: d456
+default_wheel_diameter_mm: 64
+default_wheel_between_mm: 135
+hardware_doc: https://github.com/Corebrum/corebrum-synapse/blob/main/docs/hardware.md
+mapping_doc: https://github.com/Corebrum/corebrum-synapse/blob/main/docs/mapping.md
+vio_doc: https://github.com/Corebrum/corebrum-os/blob/master/docs/installation/jetson-vio.md
