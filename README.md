@@ -73,6 +73,26 @@ Super+Space **AI Agents** installs Ollama. Claude Code, Codex, Hermes, OpenClaw,
 
 Super+Space **Updates** upgrades Ubuntu, this checkout, ROS 2, RealSense, Zenoh, Corebrum Synapse, and the AI agents already installed. **All** runs those seven steps in order. A login reminder once a week points at that menu and does not apply upgrades. The row-by-row commands are in `docs/installation/desktop.md` and `docs/decisions/0045-software-updates.md`.
 
+### Jetson mapping and VIO
+
+The reference Physical AI kit is **Jetson Orin or Thor** with native GPIO (JETGPIO), an L298N motor driver, and a **RealSense with IMU** (D435i, D455, or D456). GPIO drive and Cloud teleop are validated on Orin; **VIO mapping acceptance (D1/D2)** is recorded on hardware when complete.
+
+On the robot, install optional ROS slices, then let Corebrum Synapse own bringup:
+
+```bash
+sudo corebrum install ros
+sudo corebrum install ros --mapping   # Nav2 + RTAB-Map
+sudo corebrum install ros --vio        # robot_localization (Isaac ROS is operator-installed)
+```
+
+```bash
+synapse embodiment setup    # odomSource=vio on Jetson
+synapse start vio           # Isaac cuVSLAM (see docs/installation/jetson-vio.md)
+synapse up real --map
+```
+
+Cross-repo checklist: [docs/acceptance/jetson-vio-cross-repo.md](docs/acceptance/jetson-vio-cross-repo.md). Jetson wiring: [docs/installation/jetson-robot.md](docs/installation/jetson-robot.md).
+
 ### Headless server
 
 The base profile is the Ubuntu Server foundation. It runs `apt-get update` and installs `curl`, `ca-certificates`, `tmux`, and `nano`. `--enable-ssh` installs OpenSSH and enables the `ssh` service. `hostname -I` prints an address you can connect to.
