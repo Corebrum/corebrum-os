@@ -21,7 +21,7 @@ if grep -q 'realsense' "${ROOT}/manifests/packages/ros-tools.conf"; then
   echo "FAIL: RealSense is still inside the ROS submenu" >&2
   exit 1
 fi
-if ! grep -q 'exec realsense-viewer' "$menu"; then
+if ! grep -q 'exec /usr/bin/realsense-viewer' "$menu"; then
   echo "FAIL: RealSense Viewer does not launch realsense-viewer" >&2
   exit 1
 fi
@@ -55,7 +55,7 @@ export COREBRUM_REALSENSE_READY=1
 assert_eq "$("$menu" entry-name)" "RealSense" "installed RealSense has no install indicator"
 assert_eq "$("$menu" open)" "$(printf '%s\n' "RealSense Viewer" "RealSense ROS")" "installed RealSense opens the submenu"
 export COREBRUM_REALSENSE_CHOICE="RealSense Viewer"
-assert_eq "$("$menu" open)" "realsense-viewer" "RealSense Viewer launches the viewer"
+assert_eq "$("$menu" open)" "/usr/bin/realsense-viewer" "RealSense Viewer launches the viewer"
 export COREBRUM_REALSENSE_CHOICE="RealSense ROS"
 assert_eq "$("$menu" open)" "ros2 launch realsense2_camera rs_launch.py" "RealSense ROS launches the camera driver"
 unset COREBRUM_REALSENSE_CHOICE
@@ -88,7 +88,7 @@ if ! grep -q '^NoDisplay=true$' "$viewer_entry"; then
   echo "FAIL: RealSense Viewer is listed in the idle Super+Space menu" >&2
   exit 1
 fi
-assert_eq "$("$menu" launch viewer)" "realsense-viewer" "typing the viewer launches it"
+assert_eq "$("$menu" launch viewer)" "/usr/bin/realsense-viewer" "typing the viewer launches it"
 export COREBRUM_REALSENSE_READY=0
 "$menu" refresh
 if [[ -e "$viewer_entry" ]]; then

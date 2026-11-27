@@ -87,7 +87,7 @@ corebrum_realsense_menu_ready() {
   if corebrum_realsense_menu_pkg_installed librealsense2-utils \
     && corebrum_realsense_menu_pkg_installed "ros-${distro}-librealsense2" \
     && corebrum_realsense_menu_pkg_installed "ros-${distro}-realsense2-camera" \
-    && command -v realsense-viewer >/dev/null 2>&1 \
+    && [[ -x /usr/bin/realsense-viewer ]] \
     && corebrum_realsense_menu_py_ready; then
     COREBRUM_REALSENSE_READY_CACHED=1
     return 0
@@ -178,15 +178,17 @@ corebrum_realsense_menu_labels() {
 }
 
 corebrum_realsense_menu_run() {
-  local choice="$1"
+  local choice="$1" sdk_library
   case "$choice" in
     "RealSense Viewer")
       if [[ "${COREBRUM_REALSENSE_STUB:-0}" == 1 ]]; then
-        printf 'realsense-viewer\n'
+        printf '/usr/bin/realsense-viewer\n'
         return 0
       fi
-      # The viewer is linked against the /usr librealsense library.
-      exec realsense-viewer
+      # ROS setup can shadow both the viewer and its SDK libraries.
+      sdk_library="$(dpkg-query -L librealsense2 | sed -n '/\/librealsense2\.so\.[0-9][0-9]*\.[0-9][0-9]*$/p')"
+      [[ -f "$sdk_library" ]] || corebrum_realsense_menu_die "the packaged RealSense SDK library is missing"
+      LD_LIBRARY_PATH="${sdk_library%/*}${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" exec /usr/bin/realsense-viewer
       ;;
     "RealSense ROS")
       if [[ "${COREBRUM_REALSENSE_STUB:-0}" == 1 ]]; then
