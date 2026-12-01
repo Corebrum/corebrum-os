@@ -547,6 +547,26 @@ if ! grep -q 'db20bf27bd5dd01901ea1753c89c170777dd7cf8fca19130cf90f5f4e3fb9633' 
   echo "FAIL: gtklock 4.0.0 is not pinned" >&2
   exit 1
 fi
+if ! grep -q 'corebrum_build_lock_auth' "${ROOT}/scripts/lib/gtklock.sh"; then
+  echo "FAIL: gtklock install does not build corebrum-lock-auth" >&2
+  exit 1
+fi
+if ! grep -q 'COREBRUM_LOCK_AUTH' "${ROOT}/scripts/desktop/gtklock-auth.c"; then
+  echo "FAIL: gtklock auth does not use corebrum-lock-auth" >&2
+  exit 1
+fi
+if ! grep -q 'dup2(pass_pipe\[PIPE_PARENT\], STDIN_FILENO)' "${ROOT}/scripts/desktop/gtklock-auth.c"; then
+  echo "FAIL: gtklock auth feeds corebrum-lock-auth from the pipe read end" >&2
+  exit 1
+fi
+if ! grep -q 'write(pass_pipe\[PIPE_CHILD\]' "${ROOT}/scripts/desktop/gtklock-auth.c"; then
+  echo "FAIL: gtklock auth writes the password to the pipe write end" >&2
+  exit 1
+fi
+if ! grep -q 'corebrum_gtklock_auth_up_to_date' "${ROOT}/scripts/lib/gtklock.sh"; then
+  echo "FAIL: gtklock install does not track gtklock-auth.c changes" >&2
+  exit 1
+fi
 if grep -q 'wlgreet cage' "${ROOT}/scripts/phases/02-desktop.sh"; then
   echo "FAIL: the desktop profile still installs cage for the greeter" >&2
   exit 1

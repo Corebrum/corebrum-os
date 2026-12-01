@@ -29,6 +29,28 @@ corebrum_gtklock_fetch() {
   fi
 }
 
+corebrum_build_lock_auth() {
+  local src="${COREBRUM_ROOT}/scripts/desktop/corebrum-lock-auth.c"
+  local dest="/usr/local/sbin/corebrum-lock-auth"
+  local tmp
+  if [[ ! -f "$src" ]]; then
+    corebrum_die "missing ${src}"
+  fi
+  if [[ "${DRY_RUN:-0}" -eq 1 ]]; then
+    corebrum_log "dry-run: build setuid ${dest}"
+    return 0
+  fi
+  tmp="$(mktemp)"
+  if ! gcc -O2 -Wall -Wextra -Werror -o "$tmp" "$src" -lpam; then
+    rm -f "$tmp"
+    corebrum_die "could not build ${dest}"
+  fi
+  install -d -m 0755 /usr/local/sbin
+  install -m 4755 "$tmp" "$dest"
+  rm -f "$tmp"
+  corebrum_log "installed ${dest}"
+}
+
 corebrum_gtklock_compile() {
   local src="$1"
   shift
@@ -41,6 +63,29 @@ corebrum_gtklock_compile() {
   )
 }
 
+corebrum_gtklock_auth_stamp_path() {
+  printf '/usr/local/share/corebrum/gtklock-auth.sha256\n'
+}
+
+corebrum_gtklock_auth_up_to_date() {
+  local src stamp stored sum
+  src="${COREBRUM_ROOT}/scripts/desktop/gtklock-auth.c"
+  stamp="$(corebrum_gtklock_auth_stamp_path)"
+  [[ -f "$src" && -f "$stamp" ]] || return 1
+  stored="$(tr -d '[:space:]' <"$stamp")"
+  sum="$(sha256sum "$src" | awk '{print $1}')"
+  [[ "$stored" == "$sum" ]]
+}
+
+corebrum_gtklock_write_auth_stamp() {
+  local src stamp
+  src="${COREBRUM_ROOT}/scripts/desktop/gtklock-auth.c"
+  stamp="$(corebrum_gtklock_auth_stamp_path)"
+  install -d -m 0755 /usr/local/share/corebrum
+  sha256sum "$src" | awk '{print $1}' >"$stamp"
+  chmod 0644 "$stamp"
+}
+
 # Noble's archive gtklock cannot lock Sway. Resolute's archive gtklock can.
 corebrum_build_gtklock() {
   local codename work session_src gtklock_src
@@ -48,7 +93,10 @@ corebrum_build_gtklock() {
   if ! corebrum_gtklock_from_source "$codename"; then
     return 0
   fi
-  if corebrum_gtklock_v4_path >/dev/null 2>&1 && [[ -f /etc/pam.d/gtklock ]]; then
+  if corebrum_gtklock_v4_path >/dev/null 2>&1 \
+    && [[ -f /etc/pam.d/gtklock ]] \
+    && [[ -x /usr/local/sbin/corebrum-lock-auth ]] \
+    && corebrum_gtklock_auth_up_to_date; then
     corebrum_log "gtklock ${COREBRUM_GTKLOCK_VERSION} is already installed"
     return 0
   fi
@@ -74,6 +122,11 @@ corebrum_build_gtklock() {
   corebrum_gtklock_compile "$session_src" \
     -Dintrospection=false -Dvapi=false -Dexamples=false -Ddocs=false -Dtests=false
   ldconfig
+  corebrum_install_file \
+    "${COREBRUM_ROOT}/scripts/desktop/gtklock-auth.c" \
+    "${gtklock_src}/src/auth.c" \
+    644
+  corebrum_build_lock_auth
   corebrum_log "run: build gtklock ${COREBRUM_GTKLOCK_VERSION}"
   PKG_CONFIG_PATH="/usr/local/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}" \
     corebrum_gtklock_compile "$gtklock_src" -Dman-pages=disabled
@@ -82,6 +135,7 @@ corebrum_build_gtklock() {
   if ! corebrum_gtklock_v4_path >/dev/null 2>&1; then
     corebrum_die "gtklock ${COREBRUM_GTKLOCK_VERSION} did not install"
   fi
+  corebrum_gtklock_write_auth_stamp
   corebrum_log "installed gtklock ${COREBRUM_GTKLOCK_VERSION}"
 }
 

@@ -62,8 +62,8 @@ if ! corebrum_gtklock_from_source noble; then
   echo "FAIL: noble should build gtklock" >&2
   exit 1
 fi
-if corebrum_gtklock_from_source resolute; then
-  echo "FAIL: resolute should use the archive gtklock" >&2
+if ! corebrum_gtklock_from_source resolute; then
+  echo "FAIL: resolute should build gtklock" >&2
   exit 1
 fi
 if corebrum_lock_package jammy; then

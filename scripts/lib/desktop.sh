@@ -455,6 +455,7 @@ corebrum_desktop_managed_paths() {
 /etc/corebrum/sway/config
 /etc/corebrum/sway/swaylock.conf
 /usr/local/bin/gtklock
+/usr/local/sbin/corebrum-lock-auth
 /usr/local/lib/libgtk-session-lock.so
 /usr/local/lib/libgtk-session-lock.so.0
 /usr/local/lib/libgtk-session-lock.so.0.2.0

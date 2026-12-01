@@ -45,8 +45,12 @@ corebrum_lock_package() {
 }
 
 # Noble's archive gtklock is 2.1 and cannot lock Sway 1.9.
+# Both releases build gtklock 4 with the lock-auth PAM helper.
 corebrum_gtklock_from_source() {
-  [[ "$1" == "noble" ]]
+  case "$1" in
+    noble | resolute) return 0 ;;
+    *) return 1 ;;
+  esac
 }
 
 corebrum_gtklock_v4_path() {

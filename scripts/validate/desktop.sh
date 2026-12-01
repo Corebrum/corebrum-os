@@ -178,6 +178,12 @@ for pkg in swaybg swayidle wlgreet "$locker"; do
       corebrum_log "missing: gtklock"
       failed=1
     fi
+    if [[ -x /usr/local/sbin/corebrum-lock-auth ]]; then
+      corebrum_log "ok: corebrum-lock-auth"
+    else
+      corebrum_log "missing: corebrum-lock-auth"
+      failed=1
+    fi
     continue
   fi
   policy="$(apt-cache policy "$pkg" 2>/dev/null || true)"
