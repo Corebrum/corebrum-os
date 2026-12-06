@@ -34,8 +34,11 @@ source /etc/profile.d/corebrum-ros.sh
 | `corebrum ros rmw fastrtps` | New shells use Fast DDS instead |
 | `corebrum zenoh status` | Router unit, process count, listen address |
 | `corebrum zenoh peers` | Router address and this machine's IPv4 addresses |
+| `corebrum zenoh advertise` | Avahi `_corebrum-zenoh._tcp` with TXT `hub=tcp/host:7447` for a sensor pack |
 | `zenoh info` | Client session against the existing router |
 | `zenoh subscribe -k 'rt/**'` | Print samples published on a key expression |
+
+A RealSense or radxa-sensors pack in `transport.mode: auto` browses that advertisement and dials the hub. `synapse connect` refreshes the TXT from the org Zenoh fleet record. With no pack on the graph, RealSense ROS still launches `rs_launch.py` and publishes `/camera/camera/...`. The router stays the single `corebrum-zenoh-router.service`.
 
 `corebrum ros rmw` needs root. It writes `/etc/corebrum/ros/rmw` and leaves the router running.
 

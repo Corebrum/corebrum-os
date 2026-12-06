@@ -511,6 +511,7 @@ corebrum_phase_ros() {
   corebrum_install_file "${COREBRUM_ROOT}/config/ros/profile.sh" "$COREBRUM_ROS_PROFILE" 644
   corebrum_install_file "${COREBRUM_ROOT}/scripts/ros/with-ros.sh" /usr/local/lib/corebrum/with-ros.sh 755
   corebrum_install_file "${COREBRUM_ROOT}/scripts/ros/zenoh-router.sh" /usr/local/lib/corebrum/zenoh-router.sh 755
+  corebrum_install_file "${COREBRUM_ROOT}/scripts/ros/zenoh-advertise.sh" /usr/local/lib/corebrum/zenoh-advertise.sh 755
   corebrum_install_file "${COREBRUM_ROOT}/scripts/ros/corebrum-ros-shell.sh" /usr/local/bin/corebrum-ros-shell 755
   corebrum_ros_install_zenoh_cli
   corebrum_install_file \
@@ -673,6 +674,18 @@ corebrum_cmd_ros_rmw() {
   corebrum_log "open a new login shell to use the selected RMW; the Zenoh router is left running"
 }
 
+corebrum_cmd_zenoh_advertise() {
+  local script="/usr/local/lib/corebrum/zenoh-advertise.sh"
+  if [[ ! -x "$script" ]]; then
+    script="${COREBRUM_ROOT}/scripts/ros/zenoh-advertise.sh"
+  fi
+  if [[ "$(id -u)" -ne 0 ]]; then
+    sudo -n "$script" "$@"
+    return
+  fi
+  bash "$script" "$@"
+}
+
 corebrum_cmd_zenoh() {
   local sub="${1:-}"
   case "$sub" in
@@ -681,6 +694,9 @@ corebrum_cmd_zenoh() {
       ;;
     peers)
       corebrum_cmd_zenoh_peers
+      ;;
+    advertise)
+      corebrum_cmd_zenoh_advertise "${2:-}"
       ;;
     fleet)
       case "${2:-}" in
@@ -706,10 +722,11 @@ corebrum_cmd_zenoh() {
       ;;
     "" | -h | --help | help)
       cat <<'EOF'
-Usage: corebrum zenoh status|peers|fleet <command> [directory]
+Usage: corebrum zenoh status|peers|advertise [tcp/host:port]|fleet <command> [directory]
 
   status    Show the Corebrum Zenoh router service
   peers     Show the router listen address and this machine's IPv4 addresses
+  advertise Publish _corebrum-zenoh._tcp with TXT hub=tcp/host:port for sensor packs
   apply     Apply a zenoh-fleet directory (hub keeps rmw_zenohd, member connects)
   sync      Apply when fleet.json changed (idempotent; used by automation)
   pull      Pull org hub endpoints from Corebrum Cloud into ~/local-fleet (synapse login)

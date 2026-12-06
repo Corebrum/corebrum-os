@@ -1,3 +1,5 @@
 # Managed by Corebrum OS. Lets the desktop user sync zenoh-fleet without a password.
 %sudo ALL=(root) NOPASSWD: /usr/local/bin/corebrum zenoh fleet sync
 %sudo ALL=(root) NOPASSWD: /usr/local/bin/corebrum zenoh fleet sync *
+%sudo ALL=(root) NOPASSWD: /usr/local/lib/corebrum/zenoh-advertise.sh
+%sudo ALL=(root) NOPASSWD: /usr/local/lib/corebrum/zenoh-advertise.sh *
