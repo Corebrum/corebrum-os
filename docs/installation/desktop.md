@@ -34,7 +34,7 @@ sudo ./scripts/install.sh --profile desktop
 
 The same install from the checkout is `sudo ./scripts/corebrum.sh install desktop`. After the command is linked, that is `sudo corebrum install desktop`. See `docs/installation/cli.md`.
 
-That command also installs the base profile if it is not already present. It needs 12 GiB free on `/`. It enables `greetd` and sets the default target to `graphical.target` when that is not already the default. When `/etc/systemd/system/display-manager.service` is a symlink to another greeter, such as GDM on Ubuntu Desktop or on an NVIDIA Jetson, the install records that target in `/etc/corebrum/desktop.state` and removes the symlink so greetd can take the alias. The running greeter stays up. greetd starts on the next boot. A machine with no other greeter, including Ubuntu Server, keeps the greetd enable sequence. Sway comes from the Ubuntu archive. This command does not add a PPA. See `docs/decisions/0090-display-manager.md` and `docs/decisions/0096-ubuntu-desktop.md`.
+That command also installs the base profile if it is not already present. It needs 12 GiB free on `/`. It enables `greetd` and sets the default target to `graphical.target` when that is not already the default. When `/etc/systemd/system/display-manager.service` is a symlink to another greeter, such as GDM on Ubuntu Desktop or on an NVIDIA Jetson, the install records that target in `/etc/corebrum/desktop.state` and removes the symlink so greetd can take the alias. It also records `/etc/X11/default-display-manager` and writes `/usr/sbin/greetd` there, so a later `gdm3` package upgrade keeps the Corebrum greeter. The running greeter stays up. greetd starts on the next boot. A machine with no other greeter, including Ubuntu Server, keeps the greetd enable sequence. Sway comes from the Ubuntu archive. This command does not add a PPA. See `docs/decisions/0090-display-manager.md`, `docs/decisions/0096-ubuntu-desktop.md`, and `docs/decisions/0144-gdm-upgrade-greeter.md`.
 
 The same command copies `wall0.png` through `wall3.png` from `config/hypr/wallpapers` to `/usr/share/hypr`. Login and lock use `wall2.png`. A package upgrade cannot put the upstream images back, because those paths are diverted. See `docs/decisions/0024-corebrum-wallpapers.md`. The same install copies `config/brand/logo.png` to `/usr/share/corebrum/logo.png`. Login and lock draw that file above the prompt. See `docs/decisions/0037-login-lock-logo.md` and `docs/decisions/0083-login-lock-logo.md`.
 
@@ -164,7 +164,7 @@ sudo ./scripts/install.sh --profile desktop
 sudo reboot
 ```
 
-The same install is `sudo corebrum install desktop` after the `corebrum` command exists. The installer writes the previous greeter in `/etc/corebrum/desktop.state` as `previous_display_manager` and starts Corebrum on the next boot. Ubuntu Server has no GNOME greeter, so that machine skips the `multi-user.target` step.
+The same install is `sudo corebrum install desktop` after the `corebrum` command exists. The installer writes the previous greeter in `/etc/corebrum/desktop.state` as `previous_display_manager`, writes the previous `/etc/X11/default-display-manager` value as `previous_default_display_manager`, and points that file at `/usr/sbin/greetd`. The next boot starts Corebrum. A later `gdm3` upgrade reads that file and refreshes the same greetd alias. Ubuntu Server has no GNOME greeter, so that machine skips the `multi-user.target` step.
 
 ### Switch to the Ubuntu or NVIDIA desktop
 
@@ -172,23 +172,28 @@ Corebrum stays installed. The next boot opens GNOME. Run this from the text cons
 
 ```bash
 previous="$(grep '^previous_display_manager=' /etc/corebrum/desktop.state | tail -n 1 | cut -d= -f2-)"
+selector="$(grep '^previous_default_display_manager=' /etc/corebrum/desktop.state | tail -n 1 | cut -d= -f2-)"
 if [[ -z "$previous" ]]; then
   printf '%s\n' "No previous greeter is recorded in /etc/corebrum/desktop.state"
   exit 1
 fi
 sudo systemctl disable greetd.service
 sudo ln -sfn -- "$previous" /etc/systemd/system/display-manager.service
+if [[ -n "$selector" ]]; then
+  printf '%s\n' "$selector" | sudo tee /etc/X11/default-display-manager >/dev/null
+fi
 sudo systemctl set-default graphical.target
 sudo reboot
 ```
 
-`previous_display_manager` is present when this machine had another greeter at install time. Leave `/etc/corebrum/desktop.state` in place so the switch back to Corebrum can read that same path.
+`previous_display_manager` is present when this machine had another greeter at install time. `previous_default_display_manager` is the selector that greeter's package upgrades rewrite. Leave `/etc/corebrum/desktop.state` in place so the switch back to Corebrum can read that same path.
 
 ### Switch to Corebrum
 
 ```bash
 sudo rm -f /etc/systemd/system/display-manager.service
 sudo systemctl enable greetd.service
+printf '%s\n' /usr/sbin/greetd | sudo tee /etc/X11/default-display-manager >/dev/null
 sudo systemctl set-default graphical.target
 sudo reboot
 ```
@@ -211,7 +216,7 @@ Uninstall disables greetd, puts the recorded greeter back, and restores the boot
 sudo ./scripts/uninstall.sh --profile desktop
 ```
 
-This disables greetd, restores the previous default target when this installer changed it, restores the previous greetd config from the backup it recorded, puts back the recorded `display-manager.service` symlink when one was recorded, and deletes Corebrum files under `/etc/corebrum` and `/usr/local/bin`. It also removes a Hyprland PPA source, pin, and key left by an earlier install. When `/usr/local/nvm/.corebrum-managed` is present it also removes that nvm checkout and the Node.js block in `/etc/bash.bashrc`. Sway, Hyprland, Waybar, Firefox, GNOME, and the other Ubuntu packages stay installed. On a machine that prepared for Corebrum by selecting the text console, follow [Return to the previous desktop](#return-to-the-previous-desktop) so GNOME starts. Reboot afterward.
+This disables greetd, restores the previous default target when this installer changed it, restores the previous greetd config from the backup it recorded, puts back the recorded `display-manager.service` symlink when one was recorded, restores `/etc/X11/default-display-manager` from the recorded value, and deletes Corebrum files under `/etc/corebrum` and `/usr/local/bin`. It also removes a Hyprland PPA source, pin, and key left by an earlier install. When `/usr/local/nvm/.corebrum-managed` is present it also removes that nvm checkout and the Node.js block in `/etc/bash.bashrc`. Sway, Hyprland, Waybar, Firefox, GNOME, and the other Ubuntu packages stay installed. On a machine that prepared for Corebrum by selecting the text console, follow [Return to the previous desktop](#return-to-the-previous-desktop) so GNOME starts. Reboot afterward.
 
 `./scripts/uninstall.sh --profile base` still refuses to remove the base packages.
 

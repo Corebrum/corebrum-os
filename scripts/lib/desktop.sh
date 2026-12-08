@@ -327,6 +327,11 @@ corebrum_install_greetd_config() {
 # and other ARM machines. Ubuntu Server has no such symlink, so its greetd
 # enable path stays the same.
 COREBRUM_DISPLAY_MANAGER_LINK="${COREBRUM_DISPLAY_MANAGER_LINK:-/etc/systemd/system/display-manager.service}"
+# gdm3's postinst points display-manager.service at whichever daemon this file
+# names. Leaving it on gdm3 hands the next boot back to GNOME after a gdm3
+# upgrade. The basename must be greetd so that script refreshes the greetd unit.
+COREBRUM_DEFAULT_DISPLAY_MANAGER_FILE="${COREBRUM_DEFAULT_DISPLAY_MANAGER_FILE:-/etc/X11/default-display-manager}"
+COREBRUM_GREETD_DAEMON="${COREBRUM_GREETD_DAEMON:-/usr/sbin/greetd}"
 
 corebrum_release_other_display_manager() {
   local link="$COREBRUM_DISPLAY_MANAGER_LINK"
@@ -355,14 +360,71 @@ corebrum_release_other_display_manager() {
   rm -f -- "$link"
 }
 
+# corebrum_claim_default_display_manager records the X11 selector once and
+# names the greetd binary. A later gdm3 configure then refreshes the
+# display-manager alias toward greetd.service instead of GNOME.
+corebrum_claim_default_display_manager() {
+  local file="$COREBRUM_DEFAULT_DISPLAY_MANAGER_FILE"
+  local daemon="$COREBRUM_GREETD_DAEMON"
+  local current=""
+  if [[ "${DRY_RUN:-0}" -eq 1 ]]; then
+    corebrum_log "dry-run: record the current display selector once and write ${daemon}"
+    return 0
+  fi
+  if [[ ! -e "$daemon" ]]; then
+    corebrum_log "greetd daemon ${daemon} is not present; leaving the display selector unchanged"
+    return 0
+  fi
+  if [[ -f "$file" ]]; then
+    current="$(head -n 1 "$file" | tr -d '\r')"
+  fi
+  if [[ "$current" == "$daemon" ]]; then
+    corebrum_log "display selector already ${daemon}"
+    return 0
+  fi
+  if [[ -n "$current" ]]; then
+    corebrum_state_set_once previous_default_display_manager "$current"
+  else
+    corebrum_state_set_once previous_default_display_manager_absent 1
+  fi
+  mkdir -p "$(dirname "$file")"
+  printf '%s\n' "$daemon" >"$file"
+  chmod 644 "$file"
+  corebrum_log "set display selector to ${daemon}"
+}
+
+corebrum_restore_default_display_manager() {
+  local file="$COREBRUM_DEFAULT_DISPLAY_MANAGER_FILE"
+  local previous
+  if [[ "${DRY_RUN:-0}" -eq 1 ]]; then
+    corebrum_log "dry-run: restore the display selector from the recorded path when one was recorded"
+    return 0
+  fi
+  if previous="$(corebrum_state_get previous_default_display_manager)"; then
+    mkdir -p "$(dirname "$file")"
+    printf '%s\n' "$previous" >"$file"
+    chmod 644 "$file"
+    corebrum_log "restored display selector to ${previous}"
+    return 0
+  fi
+  if corebrum_state_get previous_default_display_manager_absent >/dev/null; then
+    if [[ -f "$file" ]]; then
+      rm -f -- "$file"
+      corebrum_log "removed display selector; it was absent before the desktop install"
+    fi
+  fi
+}
+
 corebrum_restore_display_manager() {
   local link="$COREBRUM_DISPLAY_MANAGER_LINK"
   local previous
   if [[ "${DRY_RUN:-0}" -eq 1 ]]; then
     corebrum_log "dry-run: restore ${link} from the recorded target when that link is absent"
+    corebrum_restore_default_display_manager
     return 0
   fi
   if ! previous="$(corebrum_state_get previous_display_manager)"; then
+    corebrum_restore_default_display_manager
     return 0
   fi
   if [[ -L "$link" || -e "$link" ]]; then
@@ -371,6 +433,7 @@ corebrum_restore_display_manager() {
   fi
   ln -s -- "$previous" "$link"
   corebrum_log "restored ${link} -> ${previous}"
+  corebrum_restore_default_display_manager
 }
 
 # /dev/dri and the Jetson NVIDIA nodes (nvmap, nvhost) are group video or
@@ -436,10 +499,12 @@ corebrum_enable_desktop_login() {
   if [[ "${DRY_RUN:-0}" -eq 1 ]]; then
     corebrum_log "dry-run: systemctl enable greetd.service"
     corebrum_log "dry-run: set default target to graphical.target when it is not already"
+    corebrum_claim_default_display_manager
     return 0
   fi
   corebrum_log "run: systemctl enable greetd.service"
   systemctl enable greetd.service
+  corebrum_claim_default_display_manager
   current="$(systemctl get-default)"
   if [[ "$current" == "graphical.target" ]]; then
     corebrum_log "default target already graphical.target"
