@@ -547,6 +547,10 @@ if ! grep -q 'db20bf27bd5dd01901ea1753c89c170777dd7cf8fca19130cf90f5f4e3fb9633' 
   echo "FAIL: gtklock 4.0.0 is not pinned" >&2
   exit 1
 fi
+if ! grep -q 'libaudit-dev' "${ROOT}/scripts/lib/gtklock.sh"; then
+  echo "FAIL: gtklock build does not install libaudit-dev for pam.pc" >&2
+  exit 1
+fi
 if ! grep -q 'corebrum_build_lock_auth' "${ROOT}/scripts/lib/gtklock.sh"; then
   echo "FAIL: gtklock install does not build corebrum-lock-auth" >&2
   exit 1

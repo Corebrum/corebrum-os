@@ -86,7 +86,7 @@ corebrum_gtklock_write_auth_stamp() {
   chmod 0644 "$stamp"
 }
 
-# Noble's archive gtklock cannot lock Sway. Resolute's archive gtklock can.
+# Both releases build gtklock 4. Noble's archive package cannot lock Sway.
 corebrum_build_gtklock() {
   local codename work session_src gtklock_src
   codename="$(corebrum_read_os_release_field /etc/os-release VERSION_CODENAME || true)"
@@ -105,9 +105,15 @@ corebrum_build_gtklock() {
     corebrum_log "dry-run: install /etc/pam.d/gtklock"
     return 0
   fi
+  # Resolute pam.pc has Requires.private: audit, and audit.pc requires
+  # libcap-ng. pkgconf 2 will not emit PAM cflags until those files exist.
+  # libaudit-dev ships audit.pc and depends on libcap-ng-dev. libpam0g-dev
+  # does not. Noble's pam.pc does not require audit; the package is still
+  # installed so both releases use one build line.
   corebrum_apt_install --no-install-recommends \
     build-essential meson ninja-build pkg-config gettext \
-    libwayland-dev libgtk-3-dev libpam0g-dev wayland-protocols ca-certificates curl
+    libwayland-dev libgtk-3-dev libpam0g-dev libaudit-dev \
+    wayland-protocols ca-certificates curl
   work="$(mktemp -d /tmp/corebrum-gtklock.XXXXXX)"
   corebrum_log "run: download gtk-session-lock ${COREBRUM_GTK_SESSION_LOCK_VERSION}"
   corebrum_gtklock_fetch "$COREBRUM_GTK_SESSION_LOCK_URL" "${work}/gtk-session-lock.tar.gz" "$COREBRUM_GTK_SESSION_LOCK_SHA256"
