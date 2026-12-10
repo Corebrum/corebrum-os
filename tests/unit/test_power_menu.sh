@@ -5,6 +5,8 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 menu="${ROOT}/scripts/desktop/corebrum-power-menu.sh"
 fail=0
+state="$(mktemp -d)"
+export XDG_STATE_HOME="$state"
 
 if ! grep -q '/usr/local/bin/corebrum-power-menu refresh' "${ROOT}/scripts/desktop/corebrum-launcher.sh"; then
   echo "FAIL: Super+Space does not refresh Power" >&2
@@ -88,7 +90,7 @@ if ! grep -q '^Exec=/usr/local/bin/corebrum-power-menu open$' "$desktop"; then
   echo "FAIL: System does not open the menu" >&2
   fail=1
 fi
-if ! grep -q '^Keywords=power;sign out;shutdown;poweroff;logout;reboot;$' "$desktop"; then
+if ! grep -q '^Keywords=power;sign out;shutdown;poweroff;logout;reboot;sleep;suspend;$' "$desktop"; then
   echo "FAIL: search cannot find System from shutdown or sign out" >&2
   fail=1
 fi
@@ -114,7 +116,11 @@ if [[ "$output" != "systemctl reboot" ]]; then
   echo "FAIL: launch reboot command was ${output}" >&2
   fail=1
 fi
-rm -rf "$runtime"
+if [[ -f "${runtime}/corebrum/applications/corebrum-power-action-sleep.desktop" ]]; then
+  echo "FAIL: Sleep is listed before Setup turns it on" >&2
+  fail=1
+fi
+rm -rf "$runtime" "$state"
 
 if [[ "$fail" -ne 0 ]]; then
   exit 1

@@ -47,6 +47,7 @@ require_line "Super+S                Open a floating Kitty terminal"
 require_line "Super+A                Default AI agent in a floating terminal (set under AI Agents when the CLI is installed)"
 require_line "Super+Escape           Lock the screen. Type the account password and press Enter"
 require_line "Super+Shift+Escape     Pause autolock, or resume it"
+require_line "Super+Shift+S          Sleep. Locks, then suspends, when Setup → Sleep is On"
 require_line "Super+Shift+E          Log out and return to the login screen"
 require_line "Super+Shift+C          Clipboard history"
 require_line "Super+Print            Record the area, camera, or audio"
@@ -79,6 +80,7 @@ require_bind 'bindsym $mod+s exec /usr/local/bin/corebrum-float-terminal'
 require_bind 'bindsym $mod+a exec /usr/local/bin/corebrum-default-agent'
 require_bind 'bindsym $mod+Escape exec /usr/local/bin/corebrum-lock'
 require_bind 'bindsym $mod+Shift+Escape exec /usr/local/bin/corebrum-autolock toggle'
+require_bind 'bindsym $mod+Shift+s exec /usr/local/bin/corebrum-sleep now'
 require_bind 'bindsym $mod+Shift+e exit'
 require_bind 'bindsym $mod+Shift+c exec'
 require_bind 'bindsym $mod+Print exec /usr/local/bin/corebrum-record start'

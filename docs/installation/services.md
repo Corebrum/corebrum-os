@@ -18,7 +18,7 @@ Apply it with:
 sudo ./scripts/install.sh --profile desktop
 ```
 
-That command also installs the base profile and the Sway session if they are not already present. It enables NetworkManager, Bluetooth, and power-profiles-daemon. It disables `NetworkManager-wait-online.service` so boot does not wait for Wi-Fi. It does not suspend the machine.
+That command also installs the base profile and the Sway session if they are not already present. It enables NetworkManager, Bluetooth, and power-profiles-daemon. It disables `NetworkManager-wait-online.service` so boot does not wait for Wi-Fi. It does not suspend the machine. Lid close stays awake until Setup → Sleep is On. That suspend locks the screen first.
 
 ## After a successful install
 

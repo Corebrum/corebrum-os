@@ -245,6 +245,8 @@ corebrum_install_desktop_files() {
   corebrum_install_file "${root}/scripts/desktop/corebrum-password-menu.sh" /usr/local/bin/corebrum-password-menu 755
   corebrum_install_file "${root}/scripts/desktop/corebrum-voice-menu.sh" /usr/local/bin/corebrum-voice-menu 755
   corebrum_install_file "${root}/scripts/desktop/corebrum-power-menu.sh" /usr/local/bin/corebrum-power-menu 755
+  corebrum_install_file "${root}/scripts/desktop/corebrum-sleep.sh" /usr/local/bin/corebrum-sleep 755
+  corebrum_install_file "${root}/scripts/desktop/corebrum-apple-bce-sleep.sh" /usr/lib/systemd/system-sleep/corebrum-apple-bce 755
   corebrum_install_file "${root}/scripts/desktop/corebrum-about.sh" /usr/local/bin/corebrum-about 755
   corebrum_install_file "${root}/scripts/desktop/corebrum-about-menu.sh" /usr/local/bin/corebrum-about-menu 755
   corebrum_install_file "${root}/scripts/desktop/corebrum-vnc-menu.sh" /usr/local/bin/corebrum-vnc-menu 755
@@ -282,6 +284,23 @@ corebrum_install_desktop_files() {
   corebrum_install_agent_marks "$root"
   corebrum_install_getting_started
   corebrum_install_wallpapers
+  corebrum_install_sleep_lid_policy
+}
+
+# Lid close stays awake until Setup → Sleep is On. A drop-in that already
+# suspends is that choice; a later desktop install leaves it in place.
+corebrum_install_sleep_lid_policy() {
+  local dest="/etc/systemd/logind.conf.d/50-corebrum-sleep.conf"
+  local src="${COREBRUM_ROOT}/config/systemd/logind.conf.d/50-corebrum-sleep.conf"
+  if [[ "${DRY_RUN:-0}" -eq 1 ]]; then
+    corebrum_log "dry-run: install ${dest} unless Sleep is already on"
+    return 0
+  fi
+  if [[ -f "$dest" ]] && grep -q '^HandleLidSwitch=suspend$' "$dest"; then
+    corebrum_log "keeping ${dest}; Sleep is on"
+    return 0
+  fi
+  corebrum_install_file "$src" "$dest" 644
 }
 
 # Marks from https://corebrum.com/#agents. The welcome page lists them under the tool marks.
@@ -590,6 +609,9 @@ corebrum_desktop_managed_paths() {
 /usr/local/bin/corebrum-password-menu
 /usr/local/bin/corebrum-voice-menu
 /usr/local/bin/corebrum-power-menu
+/usr/local/bin/corebrum-sleep
+/usr/lib/systemd/system-sleep/corebrum-apple-bce
+/etc/systemd/logind.conf.d/50-corebrum-sleep.conf
 /usr/local/bin/corebrum-about
 /usr/local/bin/corebrum-about-menu
 /usr/local/bin/corebrum-vnc-menu

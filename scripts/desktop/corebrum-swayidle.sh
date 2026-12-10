@@ -96,7 +96,9 @@ corebrum_swayidle_start() {
   else
     args+=(timeout "$lock_sec" "$LOCK_CMD")
   fi
-  args+=(before-sleep 'loginctl lock-session')
+  # loginctl lock-session does not start gtklock. Wait until the lock is up
+  # so this delay inhibitor is released only after the screen is locked.
+  args+=(before-sleep '/usr/local/bin/corebrum-sleep lock-for-sleep')
 
   corebrum_swayidle_stop
   # swayidle honors a systemd idle inhibitor, so Stay awake pauses the timer.

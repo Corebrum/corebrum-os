@@ -49,8 +49,8 @@
       "id": "setup",
       "label": "Setup",
       "icon": "preferences-system",
-      "keywords": "settings;autolock;autodim;auto dim;dim;display;timezone;tz;password;passwd;voice;speech;mic;microphone;transcribe;vnc;remote;wormhole",
-      "children": ["corebrum-autolock", "corebrum-autodim", "corebrum-timezone", "corebrum-password", "corebrum-voice", "corebrum-vnc", "corebrum-wormhole"]
+      "keywords": "settings;autolock;autodim;auto dim;dim;display;sleep;suspend;lid;timezone;tz;password;passwd;voice;speech;mic;microphone;transcribe;vnc;remote;wormhole",
+      "children": ["corebrum-autolock", "corebrum-autodim", "corebrum-sleep", "corebrum-timezone", "corebrum-password", "corebrum-voice", "corebrum-vnc", "corebrum-wormhole"]
     },
     {
       "id": "updates",
@@ -73,10 +73,11 @@
       "id": "system",
       "label": "System",
       "icon": "system-shutdown",
-      "keywords": "power;logout;reboot;shutdown;poweroff;sign out;about;info",
+      "keywords": "power;logout;reboot;shutdown;poweroff;sign out;about;info;sleep;suspend",
       "desktop": "corebrum-power",
       "children": [
         "corebrum-about",
+        "corebrum-power-action-sleep",
         "corebrum-power-action-logout",
         "corebrum-power-action-reboot",
         "corebrum-power-action-poweroff"
@@ -95,6 +96,7 @@
     "corebrum-apps": {"cmd": "corebrum-apps-menu", "list": "labels", "pick": "pick"},
     "corebrum-autolock": {"cmd": "corebrum-autolock", "list": "lines", "pick": "pick"},
     "corebrum-autodim": {"cmd": "corebrum-autodim", "list": "lines", "pick": "pick"},
+    "corebrum-sleep": {"cmd": "corebrum-sleep", "list": "lines", "pick": "pick"},
     "corebrum-voice": {"cmd": "corebrum-voice-menu", "list": "labels", "pick": "pick"}
   },
   "dynamic": [
@@ -105,6 +107,7 @@
     "corebrum-wormhole",
     "corebrum-autolock",
     "corebrum-autodim",
+    "corebrum-sleep",
     "corebrum-timezone",
     "corebrum-password",
     "corebrum-voice"

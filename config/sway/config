@@ -36,6 +36,7 @@ bindsym $mod+s exec /usr/local/bin/corebrum-float-terminal
 bindsym $mod+a exec /usr/local/bin/corebrum-default-agent
 bindsym $mod+Escape exec /usr/local/bin/corebrum-lock
 bindsym $mod+Shift+Escape exec /usr/local/bin/corebrum-autolock toggle
+bindsym $mod+Shift+s exec /usr/local/bin/corebrum-sleep now
 bindsym $mod+Shift+e exit
 
 bindsym Print exec sh -c 'geom="$(slurp)" || exit 0; grim -g "$geom" - | wl-copy'
@@ -105,6 +106,7 @@ exec /usr/local/bin/corebrum-battery-notify
 exec sh -c 'sleep 2; exec /usr/local/bin/corebrum-updates-menu remind'
 exec /usr/local/bin/corebrum-zenoh-fleet-sync start
 exec /usr/local/bin/corebrum-autolock start
+exec /usr/local/bin/corebrum-sleep watch
 exec /usr/local/bin/corebrum-autotile
 # First graphical login. RealSense and Corebrum Synapse need ROS 2, so the wizard
 # offers them in that order. When ROS 2, RealSense, Corebrum Synapse, and every AI

@@ -44,6 +44,16 @@ case "${1:-}" in
   *) exit 1 ;;
 esac
 EOF
+cat >"${bindir}/corebrum-sleep" <<'EOF'
+#!/usr/bin/env bash
+case "${1:-}" in
+  lines)
+    printf '%s\n' 'Off   on' 'On'
+    ;;
+  pick) printf 'sleep-pick:%s\n' "${2:-}" ;;
+  *) exit 1 ;;
+esac
+EOF
 cat >"${bindir}/corebrum-voice-menu" <<'EOF'
 #!/usr/bin/env bash
 case "${1:-}" in
@@ -52,10 +62,11 @@ case "${1:-}" in
   *) exit 1 ;;
 esac
 EOF
-chmod +x "${bindir}/corebrum-autolock" "${bindir}/corebrum-autodim" "${bindir}/corebrum-voice-menu"
+chmod +x "${bindir}/corebrum-autolock" "${bindir}/corebrum-autodim" "${bindir}/corebrum-sleep" "${bindir}/corebrum-voice-menu"
 
 write_desktop corebrum-autolock "Autolock" /usr/local/bin/corebrum-autolock
 write_desktop corebrum-autodim "Autodim" /usr/local/bin/corebrum-autodim
+write_desktop corebrum-sleep "Sleep" /usr/local/bin/corebrum-sleep
 write_desktop corebrum-voice "Voice" /usr/local/bin/corebrum-voice-menu
 
 export XDG_DATA_HOME="$home"
@@ -70,7 +81,7 @@ names() { cut -f1; }
 
 setup="$(COREBRUM_LAUNCHER_ACTIVE=setup python3 "$ui")"
 setup_names="$(names <<<"$setup")"
-for row in 'Autolock >' 'Autodim >' 'Voice >'; do
+for row in 'Autolock >' 'Autodim >' 'Sleep >' 'Voice >'; do
   if ! grep -qx "$row" <<<"$setup_names"; then
     echo "FAIL: Setup did not mark ${row% >} as navigable" >&2
     printf '%s\n' "$setup_names" >&2
@@ -94,6 +105,13 @@ dim="$(COREBRUM_LAUNCHER_ACTIVE=corebrum-autodim python3 "$ui")"
 if ! grep -qx 'Off   on' <<<"$(names <<<"$dim")"; then
   echo "FAIL: Autodim submenu did not list timer rows" >&2
   printf '%s\n' "$dim" >&2
+  exit 1
+fi
+
+sleep_rows="$(COREBRUM_LAUNCHER_ACTIVE=corebrum-sleep python3 "$ui")"
+if ! grep -qx 'Off   on' <<<"$(names <<<"$sleep_rows")"; then
+  echo "FAIL: Sleep submenu did not list Off and On" >&2
+  printf '%s\n' "$sleep_rows" >&2
   exit 1
 fi
 

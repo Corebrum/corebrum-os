@@ -23,6 +23,7 @@ Super+S                Open a floating Kitty terminal
 Super+A                Default AI agent in a floating terminal (set under AI Agents when the CLI is installed)
 Super+Escape           Lock the screen. Type the account password and press Enter
 Super+Shift+Escape     Pause autolock, or resume it
+Super+Shift+S          Sleep. Locks, then suspends, when Setup → Sleep is On
 Super+Shift+E          Log out and return to the login screen
 Super+Shift+C          Clipboard history
 Super+Print            Record the area, camera, or audio

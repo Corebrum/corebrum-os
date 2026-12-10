@@ -29,6 +29,8 @@ pids+=("$!")
 pids+=("$!")
 /usr/local/bin/corebrum-autodim refresh &
 pids+=("$!")
+/usr/local/bin/corebrum-sleep refresh &
+pids+=("$!")
 /usr/local/bin/corebrum-timezone-menu refresh &
 pids+=("$!")
 /usr/local/bin/corebrum-password-menu refresh &

@@ -100,6 +100,9 @@ for path in \
   /usr/local/bin/corebrum-password-menu \
   /usr/local/bin/corebrum-voice-menu \
   /usr/local/bin/corebrum-power-menu \
+  /usr/local/bin/corebrum-sleep \
+  /usr/lib/systemd/system-sleep/corebrum-apple-bce \
+  /etc/systemd/logind.conf.d/50-corebrum-sleep.conf \
   /usr/local/bin/corebrum-about \
   /usr/local/bin/corebrum-about-menu \
   /usr/local/bin/corebrum-vnc-menu \
