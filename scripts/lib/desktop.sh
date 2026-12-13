@@ -213,6 +213,7 @@ corebrum_install_desktop_files() {
   corebrum_install_file "${root}/scripts/desktop/corebrum-login-logo.py" /usr/local/bin/corebrum-login-logo 755
   corebrum_install_file "${root}/scripts/desktop/corebrum-lock.sh" /usr/local/bin/corebrum-lock 755
   corebrum_install_file "${root}/scripts/desktop/corebrum-terminal.sh" /usr/local/bin/corebrum-terminal 755
+  corebrum_install_file "${root}/scripts/desktop/corebrum-open-url.sh" /usr/local/bin/corebrum-open-url 755
   corebrum_install_file "${root}/scripts/desktop/corebrum-float-terminal.sh" /usr/local/bin/corebrum-float-terminal 755
   corebrum_install_file "${root}/scripts/desktop/corebrum-grid.sh" /usr/local/bin/corebrum-grid 755
   corebrum_install_file "${root}/scripts/desktop/corebrum-launcher.sh" /usr/local/bin/corebrum-launcher 755
@@ -576,6 +577,7 @@ corebrum_desktop_managed_paths() {
 /usr/local/bin/corebrum-lock
 /usr/local/lib/corebrum/libcorebrum-glitch.so
 /usr/local/bin/corebrum-terminal
+/usr/local/bin/corebrum-open-url
 /usr/local/bin/corebrum-float-terminal
 /usr/local/bin/corebrum-grid
 /usr/local/bin/corebrum-launcher
