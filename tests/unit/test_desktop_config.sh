@@ -149,7 +149,8 @@ if ! grep -q -- "fuzzel --config /etc/corebrum/fuzzel/fuzzel.ini --prompt ''" "$
   echo "FAIL: Super+Space launcher does not start Fuzzel with a blank search field" >&2
   exit 1
 fi
-require "waybar --config /etc/corebrum/waybar/config.json"
+require "dbus-update-activation-environment --systemd DISPLAY WAYLAND_DISPLAY"
+require "/usr/local/bin/corebrum-waybar"
 require '/usr/local/bin/corebrum-battery-notify'
 require '/usr/local/bin/corebrum-float-terminal'
 require '/usr/local/bin/corebrum-default-agent'

@@ -41,3 +41,4 @@ gir1.2-gst-plugins-base-1.0
 xwayland
 wtype
 dbus-user-session
+libglib2.0-bin

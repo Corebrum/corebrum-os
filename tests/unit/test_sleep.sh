@@ -53,8 +53,20 @@ if grep -q 'busctl monitor' "$menu"; then
   echo "FAIL: Sleep listens with busctl monitor, which the session cannot use" >&2
   fail=1
 fi
-if ! grep -q 'busctl --system wait' "$menu"; then
-  echo "FAIL: Sleep does not wait for PrepareForSleep" >&2
+if grep -q 'busctl --system wait' "$menu"; then
+  echo "FAIL: Sleep still waits with busctl wait, which systemd 255 does not have" >&2
+  fail=1
+fi
+if ! grep -q 'gdbus monitor --system --dest org.freedesktop.login1' "$menu"; then
+  echo "FAIL: Sleep does not wait for PrepareForSleep with gdbus monitor" >&2
+  fail=1
+fi
+if ! grep -q 'sleep 5' "$menu"; then
+  echo "FAIL: a failed Sleep listener can spin without a backoff" >&2
+  fail=1
+fi
+if ! grep -qx 'libglib2.0-bin' "${ROOT}/manifests/packages/desktop.txt"; then
+  echo "FAIL: the desktop profile does not install gdbus" >&2
   fail=1
 fi
 if ! grep -q '/usr/local/bin/corebrum-sleep lock-for-sleep' "${ROOT}/scripts/desktop/corebrum-swayidle.sh"; then

@@ -239,7 +239,7 @@ corebrum_refresh_one_session() {
     DBUS_SESSION_BUS_ADDRESS="$DBUS_SESSION_BUS_ADDRESS" \
     systemctl --user stop corebrum-waybar.service >/dev/null 2>&1 || true
   corebrum_session_spawn "$user" corebrum-waybar \
-    waybar --config /etc/corebrum/waybar/config.json --style /etc/corebrum/waybar/style.css
+    /usr/local/bin/corebrum-waybar
   corebrum_session_spawn_once "$user" '[n]m-applet' corebrum-nm-applet nm-applet --indicator
   corebrum_session_spawn_once "$user" '[b]lueman-applet' corebrum-blueman blueman-applet
   corebrum_session_spawn_once "$user" '[p]olkit-mate-authentication-agent-1' corebrum-polkit \

@@ -297,33 +297,87 @@ corebrum_sleep_lock_for_sleep() {
   return 1
 }
 
+# Wait for logind PrepareForSleep. $1 is true (suspend) or false (resume).
+# Optional $2 is a timeout in seconds. gdbus monitor uses a match rule, so
+# the session does not need BecomeMonitor. Ubuntu 24.04 busctl has no wait verb.
+corebrum_sleep_wait_prepare_signal() {
+  local want="$1"
+  local timeout_sec="${2:-}"
+  local line monitor_pid fifo status=1
+  local deadline=0 remain
+
+  if ! command -v gdbus >/dev/null 2>&1; then
+    return 1
+  fi
+
+  mkdir -p "$(corebrum_sleep_runtime_dir)"
+  fifo="$(corebrum_sleep_runtime_dir)/prepare-for-sleep.$$"
+  rm -f "$fifo"
+  mkfifo "$fifo"
+  gdbus monitor --system --dest org.freedesktop.login1 --object-path /org/freedesktop/login1 >"$fifo" &
+  monitor_pid=$!
+  # Keep the fifo open so each read does not wait for a new writer.
+  exec 3<"$fifo"
+  if [[ -n "$timeout_sec" ]]; then
+    deadline=$((SECONDS + timeout_sec))
+  fi
+
+  while true; do
+    if [[ -n "$timeout_sec" ]]; then
+      remain=$((deadline - SECONDS))
+      if (( remain <= 0 )); then
+        break
+      fi
+      if ! IFS= read -r -t "$remain" line <&3; then
+        break
+      fi
+    elif ! IFS= read -r line <&3; then
+      break
+    fi
+    if [[ "$line" == *PrepareForSleep* ]]; then
+      if [[ "$want" == true && "$line" == *true* ]]; then
+        status=0
+        break
+      fi
+      if [[ "$want" == false && "$line" == *false* ]]; then
+        status=0
+        break
+      fi
+    fi
+  done
+
+  kill "$monitor_pid" >/dev/null 2>&1 || true
+  wait "$monitor_pid" >/dev/null 2>&1 || true
+  exec 3<&-
+  rm -f "$fifo"
+  return "$status"
+}
+
 # Hold a delay inhibitor until logind asks to sleep, then lock and release it.
-# BecomeMonitor is denied for this session, so the watcher uses busctl wait.
+# BecomeMonitor is denied for this session, so the watcher uses gdbus monitor.
 corebrum_sleep_prepare() {
-  local line i
+  local i
   if [[ "${COREBRUM_SLEEP_STUB:-0}" == 1 ]]; then
     printf 'prepare\n'
     return 0
   fi
-  if ! command -v busctl >/dev/null 2>&1; then
+  if ! command -v gdbus >/dev/null 2>&1; then
     return 1
   fi
   while true; do
-    if ! line="$(busctl --system wait /org/freedesktop/login1 org.freedesktop.login1.Manager PrepareForSleep 2>/dev/null)"; then
+    if ! corebrum_sleep_wait_prepare_signal true; then
       return 1
     fi
-    if [[ "$line" == *true* ]]; then
-      # Keep the inhibitor until the screen is locked. Releasing it earlier
-      # lets the lid suspend an unlocked session.
-      for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16; do
-        if corebrum_sleep_lock_for_sleep; then
-          return 0
-        fi
-        sleep 0.5
-      done
-      printf 'corebrum-sleep: could not lock before sleep\n' >&2
-      return 1
-    fi
+    # Keep the inhibitor until the screen is locked. Releasing it earlier
+    # lets the lid suspend an unlocked session.
+    for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16; do
+      if corebrum_sleep_lock_for_sleep; then
+        return 0
+      fi
+      sleep 0.5
+    done
+    printf 'corebrum-sleep: could not lock before sleep\n' >&2
+    return 1
   done
 }
 
@@ -333,21 +387,25 @@ corebrum_sleep_watch() {
     printf 'watch\n'
     return 0
   fi
-  if ! command -v systemd-inhibit >/dev/null 2>&1 || ! command -v busctl >/dev/null 2>&1; then
+  if ! command -v systemd-inhibit >/dev/null 2>&1 || ! command -v gdbus >/dev/null 2>&1; then
     return 0
   fi
   self="$(corebrum_sleep_self)"
   while true; do
-    systemd-inhibit \
+    if ! systemd-inhibit \
       --what=sleep \
       --mode=delay \
       --who=Corebrum \
       --why='Lock the screen before sleep' \
-      "$self" prepare || true
+      "$self" prepare; then
+      # A missing listener or a denied inhibit must not spin.
+      sleep 5
+      continue
+    fi
     # The inhibitor is released so this sleep can proceed. Stay out of the
     # way until resume, or for a few seconds, before taking another one.
     # A new inhibitor in that gap would delay the sleep that just unlocked.
-    timeout 15 busctl --system wait /org/freedesktop/login1 org.freedesktop.login1.Manager PrepareForSleep >/dev/null 2>&1 || true
+    corebrum_sleep_wait_prepare_signal false 15 || sleep 1
   done
 }
 

@@ -52,5 +52,26 @@ if ! grep -q '#workspaces button.focused' "${ROOT}/config/waybar/style.css"; the
   echo "FAIL: the focused workspace number is not marked" >&2
   exit 1
 fi
+python3 - "$waybar" <<'PY'
+import json, sys
+loaded = json.load(open(sys.argv[1], encoding="utf-8"))
+bars = loaded if isinstance(loaded, list) else [loaded]
+cfg = next((bar for bar in bars if "custom/cloud" in bar), None)
+interval = cfg.get("custom/cloud", {}).get("interval")
+if interval != 30:
+    raise SystemExit(f"FAIL: Cloud widget interval is {interval!r}, not 30")
+PY
+if grep -q 'synapse status --json' "${ROOT}/scripts/desktop/corebrum-synapse-status.sh"; then
+  echo "FAIL: the Cloud widget still starts synapse status --json" >&2
+  exit 1
+fi
+if ! grep -q '/usr/local/bin/corebrum-waybar' "${ROOT}/scripts/lib/desktop.sh"; then
+  echo "FAIL: desktop install does not ship the Waybar launcher" >&2
+  exit 1
+fi
+if ! grep -q '/usr/local/bin/corebrum-waybar' "${ROOT}/scripts/lib/services.sh"; then
+  echo "FAIL: session refresh does not start the Waybar launcher" >&2
+  exit 1
+fi
 
 echo "ok: services-config"

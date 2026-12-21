@@ -15,6 +15,7 @@ Isaac ROS itself is **operator-installed** on the Jetson following NVIDIA’s re
 
 - **Required for VIO:** D435i, D455, or D456 (IMU streams enabled in `realsense2_camera`).
 - **Not sufficient:** D435 without IMU — depth skills still work; use RTAB-Map visual odom or wheel odom instead.
+- **JetPack HID:** some NVIDIA JetPack kernels omit the HID sensor hub driver. A D435i can enumerate while its IMU streams stay unavailable. Corebrum does not ship a kernel or that driver.
 
 ## Synapse embodiment
 

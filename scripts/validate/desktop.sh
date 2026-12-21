@@ -65,6 +65,7 @@ for path in \
   /usr/local/lib/corebrum/libcorebrum-glitch.so \
   /etc/corebrum/waybar/config.json \
   /etc/corebrum/waybar/style.css \
+  /usr/local/bin/corebrum-waybar \
   /etc/corebrum/kitty/kitty.conf \
   /etc/corebrum/fuzzel/fuzzel.ini \
   /etc/corebrum/mako/config \

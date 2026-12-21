@@ -226,6 +226,7 @@ corebrum_install_desktop_files() {
   corebrum_install_file "${root}/scripts/desktop/corebrum-arc-menu.sh" /usr/local/bin/corebrum-arc-menu 755
   corebrum_install_file "${root}/scripts/desktop/corebrum-skills-approve.sh" /usr/local/bin/corebrum-skills-approve 755
   corebrum_install_file "${root}/scripts/desktop/corebrum-synapse-status.sh" /usr/local/bin/corebrum-synapse-status 755
+  corebrum_install_file "${root}/scripts/desktop/corebrum-waybar.sh" /usr/local/bin/corebrum-waybar 755
   corebrum_install_file "${root}/scripts/desktop/corebrum-chromium-menu.sh" /usr/local/bin/corebrum-chromium-menu 755
   corebrum_install_file "${root}/scripts/desktop/corebrum-ollama-menu.sh" /usr/local/bin/corebrum-ollama-menu 755
   corebrum_install_file "${root}/scripts/desktop/corebrum-zenoh-fleet-menu.sh" /usr/local/bin/corebrum-zenoh-fleet-menu 755
@@ -590,6 +591,7 @@ corebrum_desktop_managed_paths() {
 /usr/local/bin/corebrum-arc-menu
 /usr/local/bin/corebrum-skills-approve
 /usr/local/bin/corebrum-synapse-status
+/usr/local/bin/corebrum-waybar
 /usr/local/bin/corebrum-chromium-menu
 /usr/local/bin/corebrum-ollama-menu
 /usr/local/bin/corebrum-zenoh-fleet-menu

@@ -117,6 +117,21 @@ fi
 if ! grep -qF 'https://realsenseai.com' "${docs}/realsense.html"; then
   fail "RealSense page is missing https://realsenseai.com"
 fi
+if ! grep -q 'does not draw desktop icons' "${docs}/desktop.html"; then
+  fail "Desktop page does not say Sway has no desktop icons"
+fi
+if ! grep -q 'COREBRUM_GETTING_STARTED_PORT' "${docs}/desktop.html"; then
+  fail "Desktop page does not document COREBRUM_GETTING_STARTED_PORT"
+fi
+if ! grep -q '~/.config/waybar/' "${docs}/desktop.html"; then
+  fail "Desktop page does not document the Waybar user override"
+fi
+if ! grep -q 'HID sensor hub' "${docs}/realsense.html"; then
+  fail "RealSense page does not mention the JetPack HID sensor hub gap"
+fi
+if ! grep -q 'ros-&lt;distro&gt;-librealsense2' "${docs}/realsense.html"; then
+  fail "RealSense page does not say the ROS camera node loads the ROS librealsense package"
+fi
 for site in \
   "https://corebrum.com/synapse" \
   "https://skills.corebrum.com" \

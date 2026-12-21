@@ -173,6 +173,10 @@ fi
 rm -rf "$repo"
 
 grep -F 'corebrum-updates-menu.sh' "${ROOT}/scripts/lib/desktop.sh" >/dev/null || fail "desktop install does not ship Updates"
+grep -F 'copied Sway config' "$menu" >/dev/null || fail "Corebrum update still mentions Hyprland"
+if grep -F 'copied Hyprland config' "$menu" >/dev/null; then
+  fail "Corebrum update still mentions Hyprland"
+fi
 grep -F '/usr/local/bin/corebrum-updates-menu remind' "${ROOT}/config/sway/config" >/dev/null \
   || fail "login does not remind about Updates"
 

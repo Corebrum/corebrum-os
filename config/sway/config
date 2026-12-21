@@ -90,7 +90,7 @@ for_window [app_id="org.corebrum.about"] floating enable, move position center
 for_window [app_id="corebrum-terminal-float"] floating enable, resize set 920 560, move position center
 for_window [app_id="corebrum-agent-float"] floating enable, resize set 920 560, move position center
 
-exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE SWAYSOCK HOME XDG_RUNTIME_DIR XDG_STATE_HOME USER
+exec dbus-update-activation-environment --systemd DISPLAY WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE SWAYSOCK HOME XDG_RUNTIME_DIR XDG_STATE_HOME USER
 exec /usr/libexec/polkit-mate-authentication-agent-1
 exec nm-applet --indicator
 exec blueman-applet
@@ -99,7 +99,7 @@ exec wl-paste --watch cliphist store
 # Same image as login and lock. A saved choice is drawn over it.
 output * bg /usr/share/hypr/wall2.png fill
 exec /usr/local/bin/corebrum-wallpaper-menu restore
-exec waybar --config /etc/corebrum/waybar/config.json --style /etc/corebrum/waybar/style.css
+exec /usr/local/bin/corebrum-waybar
 exec mako --config /etc/corebrum/mako/config
 exec /usr/local/bin/corebrum-battery-notify
 # Weekly reminder. This does not run apt or git. The pause lets Mako start first.

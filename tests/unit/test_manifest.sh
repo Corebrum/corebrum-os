@@ -39,7 +39,7 @@ fi
 
 desktop=()
 corebrum_load_manifest "${ROOT}/manifests/packages/desktop.txt" desktop
-assert_eq "${#desktop[@]}" "34" "desktop package count"
+assert_eq "${#desktop[@]}" "35" "desktop package count"
 assert_eq "${desktop[0]}" "sway" "desktop manifest starts with sway"
 found_waybar=0
 found_greetd=0

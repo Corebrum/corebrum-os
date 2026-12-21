@@ -267,7 +267,7 @@ corebrum_updates_apply_corebrum() {
   fi
   corebrum_updates_run git -C "$root" pull --ff-only
   corebrum_updates_run sudo corebrum install desktop
-  printf 'Log out so the session reloads the copied Hyprland config.\n'
+  printf 'Log out so the session reloads the copied Sway config.\n'
 }
 
 corebrum_updates_apply_realsense() {
