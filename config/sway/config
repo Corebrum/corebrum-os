@@ -72,16 +72,16 @@ bindsym $mod+Shift+Right exec /usr/local/bin/corebrum-tile swap right
 bindsym $mod+Shift+Up exec /usr/local/bin/corebrum-tile swap up
 bindsym $mod+Shift+Down exec /usr/local/bin/corebrum-tile swap down
 
-bindsym $mod+1 workspace number 1
-bindsym $mod+2 workspace number 2
-bindsym $mod+3 workspace number 3
-bindsym $mod+4 workspace number 4
-bindsym $mod+5 workspace number 5
-bindsym $mod+Shift+1 move container to workspace number 1
-bindsym $mod+Shift+2 move container to workspace number 2
-bindsym $mod+Shift+3 move container to workspace number 3
-bindsym $mod+Shift+4 move container to workspace number 4
-bindsym $mod+Shift+5 move container to workspace number 5
+bindsym $mod+1 exec /usr/local/bin/corebrum-workspace switch 1
+bindsym $mod+2 exec /usr/local/bin/corebrum-workspace switch 2
+bindsym $mod+3 exec /usr/local/bin/corebrum-workspace switch 3
+bindsym $mod+4 exec /usr/local/bin/corebrum-workspace switch 4
+bindsym $mod+5 exec /usr/local/bin/corebrum-workspace switch 5
+bindsym $mod+Shift+1 exec /usr/local/bin/corebrum-workspace move 1
+bindsym $mod+Shift+2 exec /usr/local/bin/corebrum-workspace move 2
+bindsym $mod+Shift+3 exec /usr/local/bin/corebrum-workspace move 3
+bindsym $mod+Shift+4 exec /usr/local/bin/corebrum-workspace move 4
+bindsym $mod+Shift+5 exec /usr/local/bin/corebrum-workspace move 5
 
 for_window [app_id="corebrum-launcher"] floating enable
 for_window [app_id="corebrum-setup"] floating enable
@@ -108,6 +108,7 @@ exec /usr/local/bin/corebrum-zenoh-fleet-sync start
 exec /usr/local/bin/corebrum-autolock start
 exec /usr/local/bin/corebrum-sleep watch
 exec /usr/local/bin/corebrum-autotile
+exec /usr/local/bin/corebrum-workspace watch
 # First graphical login. RealSense and Corebrum Synapse need ROS 2, so the wizard
 # offers them in that order. When ROS 2, RealSense, Corebrum Synapse, and every AI
 # agent are already installed, login writes

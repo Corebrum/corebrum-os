@@ -60,8 +60,8 @@ require_line "BrightnessUp / Down    Display brightness and a Mako popup"
 require_line "Shift+BrightnessUp/Down Touch Bar brightness when the Mac Touch Bar is present"
 require_line "Super+Arrows           Move focus to the tile in that direction"
 require_line "Super+Shift+Arrows     Swap with the tile in that direction"
-require_line "Super+1 … Super+5      Switch to that workspace"
-require_line "Super+Shift+1 … 5      Move the focused window to that workspace"
+require_line "Super+1 … Super+5      Switch every screen to that workspace"
+require_line "Super+Shift+1 … 5      Move the focused window to that workspace on the same screen"
 
 require_bind 'bindsym $mod+Return exec /usr/local/bin/corebrum-terminal'
 require_bind 'bindsym $mod+Shift+Return exec firefox'
@@ -107,10 +107,10 @@ if grep -qE 'bindsym \$mod\+Shift\+[hjkl] move' "$conf"; then
   echo "FAIL: Super+Shift+H, J, K, or L still swaps the focused tile" >&2
   fail=1
 fi
-require_bind 'bindsym $mod+1 workspace number 1'
-require_bind 'bindsym $mod+5 workspace number 5'
-require_bind 'bindsym $mod+Shift+1 move container to workspace number 1'
-require_bind 'bindsym $mod+Shift+5 move container to workspace number 5'
+require_bind 'bindsym $mod+1 exec /usr/local/bin/corebrum-workspace switch 1'
+require_bind 'bindsym $mod+5 exec /usr/local/bin/corebrum-workspace switch 5'
+require_bind 'bindsym $mod+Shift+1 exec /usr/local/bin/corebrum-workspace move 1'
+require_bind 'bindsym $mod+Shift+5 exec /usr/local/bin/corebrum-workspace move 5'
 
 runtime="$(mktemp -d)"
 export XDG_RUNTIME_DIR="$runtime"

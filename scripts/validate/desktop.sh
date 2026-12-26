@@ -76,6 +76,7 @@ for path in \
   /usr/local/bin/corebrum-setup \
   /usr/local/bin/corebrum-terminal \
   /usr/local/bin/corebrum-open-url \
+  /usr/local/bin/corebrum-workspace \
   /usr/local/bin/corebrum-float-terminal \
   /usr/local/bin/corebrum-grid \
   /usr/local/bin/corebrum-launcher \

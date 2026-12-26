@@ -8,14 +8,32 @@
   "modules-center": ["sway/window"],
   "modules-right": ["cpu", "memory", "pulseaudio", "battery", "custom/cloud", "tray", "clock"],
   "sway/workspaces": {
-    "format": "{name}",
-    "all-outputs": true,
+    "format": "{icon}",
+    "all-outputs": false,
     "persistent-workspaces": {
       "1": [],
       "2": [],
       "3": [],
       "4": [],
       "5": []
+    },
+    "format-icons": {
+      "1": "1",
+      "2": "2",
+      "3": "3",
+      "4": "4",
+      "5": "5",
+      "11": "1",
+      "12": "2",
+      "13": "3",
+      "14": "4",
+      "15": "5",
+      "21": "1",
+      "22": "2",
+      "23": "3",
+      "24": "4",
+      "25": "5",
+      "default": ""
     }
   },
   "sway/window": {

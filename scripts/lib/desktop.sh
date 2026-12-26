@@ -205,6 +205,7 @@ corebrum_install_desktop_files() {
   corebrum_install_file "${root}/scripts/desktop/corebrum-drm.sh" /usr/local/lib/corebrum/drm.sh 644
   corebrum_install_file "${root}/scripts/desktop/corebrum-autotile.sh" /usr/local/bin/corebrum-autotile 755
   corebrum_install_file "${root}/scripts/desktop/corebrum-tile.sh" /usr/local/bin/corebrum-tile 755
+  corebrum_install_file "${root}/scripts/desktop/corebrum-workspace.sh" /usr/local/bin/corebrum-workspace 755
   corebrum_install_file "${root}/scripts/desktop/corebrum-session.sh" /usr/local/bin/corebrum-session 755
   corebrum_install_file "${root}/scripts/desktop/corebrum-setup.sh" /usr/local/bin/corebrum-setup 755
   corebrum_install_file "${root}/scripts/desktop/corebrum-greetd.sh" /usr/local/bin/corebrum-greetd 755
@@ -556,6 +557,7 @@ corebrum_desktop_managed_paths() {
 /etc/corebrum/greetd/sway-config
 /usr/local/bin/corebrum-autotile
 /usr/local/bin/corebrum-tile
+/usr/local/bin/corebrum-workspace
 /etc/corebrum/waybar/config.json
 /etc/corebrum/waybar/style.css
 /etc/corebrum/kitty/kitty.conf

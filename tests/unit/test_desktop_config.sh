@@ -62,7 +62,8 @@ require 'bindsym $mod+a exec /usr/local/bin/corebrum-default-agent'
 require 'for_window [app_id="corebrum-terminal-float"]'
 require 'for_window [app_id="corebrum-agent-float"]'
 require "/usr/local/bin/corebrum-lock"
-require "workspace number 1"
+require "/usr/local/bin/corebrum-workspace switch 1"
+require "/usr/local/bin/corebrum-workspace watch"
 require "/usr/local/bin/corebrum-grid"
 require "/usr/local/bin/corebrum-launcher"
 if ! grep -q 'Name=Files' "${ROOT}/scripts/desktop/corebrum-launcher.sh"; then

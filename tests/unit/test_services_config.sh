@@ -40,6 +40,16 @@ persistent = cfg.get("sway/workspaces", {}).get("persistent-workspaces", {})
 for name in ("1", "2", "3", "4", "5"):
     if name not in persistent:
         raise SystemExit(f"FAIL: workspace {name} is not kept on the bar")
+workspaces = cfg.get("sway/workspaces", {})
+if workspaces.get("all-outputs") is not False:
+    raise SystemExit("FAIL: each bar should list the workspaces on that screen")
+if workspaces.get("format") != "{icon}":
+    raise SystemExit("FAIL: workspace labels are not taken from format-icons")
+icons = workspaces.get("format-icons", {})
+if icons.get("1") != "1" or icons.get("13") != "3" or icons.get("25") != "5":
+    raise SystemExit("FAIL: paired workspaces are not shown as 1 through 5")
+if "rewrite" in workspaces:
+    raise SystemExit("FAIL: sway/workspaces does not use rewrite")
 tagline = next((bar for bar in bars if bar.get("name") == "tagline"), None)
 if tagline is None:
     raise SystemExit("FAIL: waybar has no tagline bar")
@@ -50,6 +60,10 @@ PY
 
 if ! grep -q '#workspaces button.focused' "${ROOT}/config/waybar/style.css"; then
   echo "FAIL: the focused workspace number is not marked" >&2
+  exit 1
+fi
+if ! grep -q '#workspaces button.visible' "${ROOT}/config/waybar/style.css"; then
+  echo "FAIL: the workspace showing on an unfocused screen is not marked" >&2
   exit 1
 fi
 python3 - "$waybar" <<'PY'
